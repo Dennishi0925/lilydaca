@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>季柔的遠見紀實</title>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+
+  <style>
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      margin: 2rem;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    th, td {
+      padding: 8px;
+      border: 1px solid #ccc;
+    }
+    th {
+      background-color: #f0f0f0;
+    }
+    .article-box {
+      max-width: 900px;
+      margin: 0 auto 1rem auto;
+      padding: 1rem 1.2rem;
+      border-top: 1px solid #e0e0e0;
+      background: #fff;
+    }
+    .article-box:first-of-type {
+      border-top: none;
+    }
+    .article-box h2 {
+      font-size: 22px;
+      color: #003b8b;
+      margin-bottom: 1rem;
+    }
+    .article-box p {
+      font-size: 17px;
+      line-height: 1.9;
+      margin-bottom: 1.5rem;
+      text-align: justify;
+    }
+    .article-box figure {
+      margin: 1rem 0;
+    }
+    .article-box figcaption {
+      font-size: 13px;
+      color: #444;
+    }
+    .article-box a {
+      color: #0a47a9;
+      text-decoration: none;
+    }
+    .article-box a:hover {
+      text-decoration: underline;
+    }
+    .toc-container {
+      background-color: #f0f3fa;
+      border-left: 4px solid #0a47a9;
+      padding: 1rem 1.5rem;
+      margin-top: 2rem;
+      border-radius: 4px;
+      text-align: center;
+      width: 100%;
+    }
+    .toc-container h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 0;
+    }
+    .toc-list {
+      list-style: none;
+      padding-left: 0;
+      line-height: 2;
+      display: inline-block;
+      text-align: left;
+    }
+    .toc-list a {
+      text-decoration: none;
+      color: #0a47a9;
+    }
+    .toc-list a:hover {
+      text-decoration: underline;
+    }
+    #top-words-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    #top-words-table td {
+      width: 10%;
+      height: 50px;
+      text-align: center;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    #top-words-table td:hover {
+      background-color: rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+    }
+    #monthlyChart {
+      max-height: 320px;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .article-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+      gap: 1rem;
+    }
+    .article-title-author {
+      text-align: left;
+    }
+    .breadcrumbs {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 0.5rem;
+    }
+    .author {
+      font-size: 16px;
+      color: #333;
+      margin-top: 0.5rem;
+      display: block;
+    }
+    .article-meta {
+      text-align: right;
+      font-size: 14px;
+      color: #666;
+      min-width: 180px;
+    }
+    .article-meta .date,
+    .article-meta .views {
+      display: block;
+    }
+    .hero-quote {
+      background: #f6f8fc;
+      border-left: 4px solid #003b8b;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .hero-quote p {
+      margin: 0;
+      font-size: 18px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+    }
+    .stat-card {
+      background: #f7f9ff;
+      border: 1px solid #d8e3f6;
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+    .stat-card strong {
+      display: block;
+      color: #003b8b;
+      font-size: 15px;
+      margin-bottom: 0.35rem;
+    }
+    .stat-card span {
+      display: block;
+      font-size: 24px;
+      font-weight: 700;
+      color: #222;
+    }
+    .wide-table-note {
+      font-size: 14px;
+      color: #666;
+      text-align: center;
+      margin-top: 0.75rem;
+    }
+    #top-words-table .tooltip-cell {
+      position: relative;
+    }
+    #top-words-table .tooltip-cell:hover::after {
+      content: attr(title);
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 5px;
+      white-space: nowrap;
+      z-index: 1;
+    }
+    @media (max-width: 720px) {
+      body {
+        margin: 1rem;
+      }
+      .article-header {
+        flex-direction: column;
+      }
+      .article-meta {
+        text-align: left;
+        min-width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>季柔的遠見紀實</h1>
+
+  <div class="article-box">
+    <div class="article-header">
+      <div class="article-title-author">
+        <div class="breadcrumbs">首頁 &gt; 菁英 &gt; 人物新聞</div>
+        <h2>吳季柔筆下文字，如何把世界寫得更清楚？</h2>
+        <span class="author">內部整理</span>
+      </div>
+      <div class="article-meta">
+        <span class="date">2026-07-07</span>
+        <span class="views">稿件回顧</span>
+      </div>
+    </div>
+
+    <p>吳季柔即將離開《遠見》！編輯部明明就只是少了一個人，卻宛若散了架、垮了台。留下來的人寫不了稿子，不如來整理WDC（Wu Da Ca，即吳大咖）的豐功偉業。</p>
+    <p>從2021年7月到2026年7月，這位遠見寶寶（指實習和工作都在同一個地方，如天下寶寶、今週刊寶寶等）一路把國際局勢、產業變化、科技轉折、人物聲音與市場情緒刻進稿子裡。前一篇還在寫川普，一閃神已經寫到供應鏈。</p>
+    <p>本文沒有濫情沒有煽情只有統計，紀念自《遠見》功成身退的文壇大咖、媒體巨擘吳季柔。</p>
+	<p>她左手寫郭強生右手寫郭台銘（走之後的劉揚偉），關照紐西蘭航空也在乎世博，研究Setlog也懂Retro跟Snapchat，更是不可多得的網路攝影師。</p>
+	<p>離職感言？塊陶鴨、竊笑、瘋掉</p>
+
+    <figure>
+      <img src="photo/lily-video-tv.jpg" alt="吳季柔電視連線畫面" style="width:100%;">
+      <figcaption>蘋果光亮台灣、吳季柔亮遠見。圖／網路截圖師</figcaption>
+    </figure>
+
+    <div class="hero-quote">
+      <p>五年之間，419篇稿、922,147字；從「美國、臺灣、全球」一路寫到「AI、機器人、蘋果、鴻海」，她像是替這幾年的世界開了一份持續更新的觀察筆記。</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <strong>累積稿件</strong>
+        <span>419</span>
+      </div>
+      <div class="stat-card">
+        <strong>累積字數</strong>
+        <span>922,147</span>
+      </div>
+      <div class="stat-card">
+        <strong>最多稿月份</strong>
+        <span>2023/10</span>
+      </div>
+      <div class="stat-card">
+        <strong>單月最高字數</strong>
+        <span>32,304</span>
+      </div>
+    </div>
+
+    <div class="toc-container">
+      <h3>【目錄】季柔這幾年，怎麼一路寫到今天？怎麼可以撐那麼久？</h3>
+      <ul class="toc-list">
+        <li><a href="#start">📖 故事從這裡開始。</a></li>
+        <li><a href="#start-text">✍️ 大統計！</a></li>
+        <li><a href="#monthly-output">📅 每月產量總覽：五年內容走勢一次看！</a></li>
+        <li><a href="#top-view-box">🔥 最會衝的代表作</a></li>
+        <li><a href="#low-view-box">📉 低調，但很有料的作品</a></li>
+        <li><a href="#top-length-box">📚 長文模式一開就停不下來</a></li>
+        <li><a href="#down-length-box">📝 短稿也能一刀見骨</a></li>
+        <li><a href="#top-words-box">🧠 最愛用字Top50</a></li>
+        <li><a href="#verbs-box">⚙️ 動詞馬達</a></li>
+        <li><a href="#nouns-box">📦 名詞班底</a></li>
+        <li><a href="#adjectives-box">🎨 形容詞小習慣</a></li>
+        <li><a href="#adverbs-box">🚀 副詞節拍器</a></li>
+        <li><a href="#companies-box">🏢 公司常客</a></li>
+        <li><a href="#names-box">👤 人名常駐班底</a></li>
+        <li><a href="#topics-box">🌍 她到底都在追什麼</a></li>
+        <li><a href="#bigrams-box">🔗 句子裡常冒出的搭配詞</a></li>
+        <li><a href="#questions-box">❓ 問句句型</a></li>
+        <li><a href="#trend-box">⏳ 關鍵字怎麼一路轉向</a></li>
+        <li><a href="#tfidf-box">📊 TF-IDF特殊詞</a></li>
+        <li><a href="#end">📖 故事到這裡結束。</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <h1>吳季柔，五年稿件回顧</h1>
+
+  <div class="article-box" id="start">
+    <h2>📖 故事從這裡開始。</h2>
+    <p>如果看詞頻，你會覺得吳季柔腦中有著一張世界地圖，以及好幾條科技供應。美國、全球、中國、AI、機器人、蘋果、鴻海，都是她稿件裡的常駐來賓。</p>
+    <p>她前期碰的題目很多元，不知道是不是老闆指哪打哪，GitHub是公開的實在不敢亂講話。阿富汗、烏克蘭、NFT、BTS、世足、墮胎，全都寫過，像是在一邊追新聞，一邊試自己的手感，看自己最想怎麼理解這個時代。</p>
+    <p>再往後看，大咖已經駕輕就熟。印度、以色列、加薩、超慢跑、宮崎駿，再到川普、關稅、匹克球、Timeleft、芬太尼，接著轉進科技組，開始琢磨AI、機器人、蘋果、輝達、鴻海、算力、散熱、電子紙。雖然沒唱出beat但已經掌握自己的beat。</p>
+    <p>讀她的稿很容易有一種感覺：事情本來有點亂，看完會突然順起來（這句好像AI：「我會穩穩接住你」）。她擅長將複雜的題目拆開、排好、講清楚，然後讓讀者覺得，喔，原來這世界最近是在風靡這件事。
+	<p>即便很忙很累，但季柔實在是模範員工，譬如說在紙本截稿的時候寫氟碳冷卻液！</p>
+	
+	 <figure>
+      <img src="photo/lily-profile.jpg" alt="吳季柔遠見簡介" style="width:100%;">
+      <figcaption>從國際跨入科技領域、燕雀安能限制鴻鵠？圖／吳季柔簡介</figcaption>
+    </figure>
+
+  </div>
+  
+ 
+  <div class="article-box" id="start-text">
+    <h2>✍️ 大統計！</h2>
+    <p>這五年下來，吳季柔一共寫了<mark>419</mark>篇稿、累積<mark>922,147</mark>個字。這個工作量已經不只是穩定，根本可以直接申請一張「季柔真的很會寫」的證明文件，很痛心稿費都差一點點。</p>
+    <p>她最常寫到的字，是<mark>AI</mark>、<mark>美國</mark>、<mark>臺灣</mark>。這三個詞擺在一起，幾乎就是她後期選題的縮圖：科技要看，美國要追，台灣一定會被牽進來。</p>
+    <p>流量最高的，是<a href="https://www.gvm.com.tw/article/127723">《輝達黃仁勳登高一呼，AI進入液冷散熱時代！台廠概念股照過來》</a>，單篇衝到<mark>192,250</mark>次點閱；字數最多的，則是<a href="https://www.gvm.com.tw/article/106801">《不斷更新》以色列將展開地面攻勢？美英領袖相繼到訪表態支持</a>，一篇寫到<mark>9,022</mark>字。</p>
+	<p>前者是爆，後者是扛，兩種都很符合主管眼中的季柔，可寫爆款文，又能扛責任。	</p>
+    <p>最能代表穩定輸出的月份是<mark>2023年10月</mark>，單月寫出<mark>14篇稿件</mark>；若看總字數高峰，則是<mark>2026年1月</mark>，單月累積<mark>32,304字</mark>。一個像開了連發模式，一個像把字庫整桶倒出來。</p>
+    <p>下面就照著流量、篇幅、用字和時間變化一路往下翻，看吳季柔這幾年到底都寫了些什麼，又是怎麼一路寫成今天這個樣子。</p>
+	
+	<figure>
+      <img src="photo/lily-video-brain.jpg" alt="吳季柔大國民畫面" style="width:100%;">
+      <figcaption>既是大咖，也是大國民。圖／YouTube</figcaption>
+    </figure>
+
+  </div>
+
+  <div class="article-box" id="monthly-output">
+    <h2>📅 每月產量總覽：五年內容走勢一次看！</h2>
+    <p>從2021年下半年開始，吳季柔的出稿節奏還在暖機。有些月份只寫一篇，有些月份突然連發，像是邊跑邊調整自己的步伐。字數還沒衝高，但已經看得出來，她遇到題目會咬住，不太隨便放過。</p>
+    <p>到了2023、2024年，整個節奏就順起來了。月稿量一次次站上雙位數，題目也越收越準，慢慢集中到她最擅長的那塊交界地帶：科技、產業、國際、趨勢，全都攪在一起。到了2026年初，單月總字數還直接衝出新高，看起來很像季柔把觀察存太久，最後一次倒給大家看。</p>
+
+    <canvas id="monthlyChart" height="350"></canvas>
+
+    
+    <p>這張圖好看的地方，不在某個月特別高，而在她幾乎一直都在線上。419篇稿件背後，是一輪又一輪追問、查證、補資料、趕時效。曲線拉開來看，很像她這幾年的工作習慣：平常安靜，真的要追，就一路追到底。</p>
+	<p>你可能會問，這個時間點到底是為什麼？人跟AI的最大差異就在於Context，只要去team搜尋「新同事介紹 吳季柔」，就可以查到。原來，他是2023/09/04入職低。</p>
+	
+	
+	<figure>
+      <img src="photo/lily-newcomer.png" alt="吳季柔入職截圖" style="width:100%;">
+      <figcaption>20230904，令人肅然起敬的日子。圖／內部絕密資料</figcaption>
+    </figure>
+
+	
+  </div>
+
+  <h1>表現突出文章盤點，用數字說話</h1>
+
+  <div class="article-box" id="top-view-box">
+    <h2>🔥 最會衝的代表作</h2>
+    <p>這區就是吳季柔的爆款區。點閱不會說明一切，但很會說明哪幾篇稿子剛好打中市場神經、讀者焦慮，還有大家那陣子最想知道的事。</p>
+    <table id="top-view" class="display">
+      <thead>
+        <tr><th>日期</th><th>標題</th><th>觀看數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>榜首那篇液冷散熱與輝達題，單篇來到<strong>192,250</strong>次點閱；第二名的氟碳冷卻液全解析，也衝到<strong>124,150</strong>。這兩篇能站前面很合理，因為它們剛好卡在「市場超焦慮、讀者超想懂」的那個時間點，發出去就很難不被瘋傳。</p>
+    <p>再往下看，黃仁勳、淨零碳排、川普關稅、Timeleft、超慢跑、TikTok、Spotify、貓與療癒，全都進榜。</p>
+	題目跨度大成這樣，反而更能說明季柔厲害的地方：她不是只靠一種題型過日子，她是真的很會抓住大家下一秒會想點什麼，讓Timeleft願意瘋狂打廣告，足見其影響力之巨大咖。</p>
+  </div>
+
+  <div class="article-box" id="low-view-box">
+    <h2>📉 低調，但很有料的作品</h2>
+    <p>有些稿不是不重要，是演算法剛好比較沒慧根。題目硬一點、刊登時機冷一點，流量就安靜很多，但內容本身一點也不敷衍。</p>
+    <table id="low-view" class="display">
+      <thead>
+        <tr><th>日期</th><th>標題</th><th>觀看數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>像是專訪工研院院長張培仁這篇，只有<strong>150</strong>次點閱；台智雲轉虧為盈、永續觀點、電子紙、創新板、邊緣AI這些題目，也多半不是那種一貼出去就會自己燃燒的流量體質。</p>
+    <p>也因為這樣，這份榜單反而很有意思。它提醒大家，吳季柔留下來的不是只有熱門稿，還有一批比較安靜、但放回資料庫還是很站得住腳的題目。可能因為這樣，第一篇就懶得寫web了嗎，具體是哪篇這裡也不敢講。</p>
+  </div>
+
+  <div class="article-box" id="top-length-box">
+    <h2>📚 長文模式一開就停不下來</h2>
+    <p>有些人長文一多就鬆掉，吳季柔剛好相反。她篇幅一拉長，通常代表背景、脈絡、人物、前因後果都要一起進場，讀起來會很像她順手幫你多查了好幾頁資料。</p>
+    <table id="top-length" class="display">
+      <thead>
+        <tr><th>日期</th><th>標題</th><th>字數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>最長的一篇，是以色列地面攻勢更新稿，寫到<strong>9,022</strong>字；接著是以巴停火與納坦雅胡題的<strong>6,064</strong>字。</p>
+	<p>再往下看，蘋果50年轉型、液冷散熱、半導體人才、造山者、AI穿戴、機器人與台廠轉型全部都在榜上，題目一字排開就知道這個人平常寫稿沒有在挑簡單模式，有些人可能會覺得很虧所以拆篇，或者瘋狂寫奇怪的題目，但季柔堅持不要，這就是新聞魂、令我們景仰的人。</p>
+    <p>這份前十名看起來很像季柔的大型輸出模式。國際政治能寫，科技產業能寫，人物和企業轉型也能一路寫到底，而且不會散。</p>
+  </div>
+
+  <div class="article-box" id="down-length-box">
+    <h2>📝 短稿也能一刀見骨</h2>
+    <p>短稿最考驗狠勁。幾百字裡沒有太多空間可以繞，該留什麼、該砍什麼，基本上全靠判斷力。但也不排除是當時「流行」寫短篇稿，真的不知道。</p>
+    <table id="down-length" class="display">
+      <thead>
+        <tr><th>日期</th><th>標題</th><th>字數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>最短的一篇，是北極永凍層海底巨坑題，只有<strong>688</strong>字；再往下看，從楊應超談蘋果50週年、企業尾牙發言、AI威脅、黃仁勳談張忠謀，到王力行寫給台灣的話，全都在一千出頭內完成。</p>
+    <p>這種篇幅看起來輕，其實最不好寫。資訊要夠，速度要快，句子還不能鬆。季柔能把它們收成這樣，手感其實很硬。AI到底在講什麼鬼話？</p>
+  </div>
+
+  <h1>把她的詞庫攤開來看，季柔到底怎麼寫世界？</h1>
+
+  <div class="article-box" id="top-words-box">
+    <h2>🧠 最常出現的單字</h2>
+    <p>想快速理解吳季柔的稿件宇宙，最直接的方法就是先看她最常用哪些字。</p>
+    <table id="top-words-table"></table>
+    <p>第一名是<strong>AI（1,841次）</strong>，完全沒有懸念，像是她鍵盤上自帶快捷鍵；再來是<strong>美國（1,452次）</strong>、<strong>臺灣（1,213次）</strong>、<strong>全球（1,016次）</strong>、<strong>市場（806次）</strong>。這組合一攤開，幾乎就是她近年的採訪地圖。</p>
+    <p>除了AI和市場詞，<strong>指出、成為、我們、技術、公司、未來、經濟</strong>也都衝得很前面。這很像季柔的句子習慣：不只講現在發生了什麼，也很愛補一句接下來會往哪裡去。</p>
+  </div>
+
+  <div class="article-box" id="verbs-box">
+    <h2>⚙️ 動詞馬達</h2>
+    <p>動詞其實很能洩漏一個人的寫法。吳季柔常用的這幾個字，看起來低調，組起來卻很有她的節奏。</p>
+    <table id="verbs" class="display">
+      <thead>
+        <tr><th>動詞</th><th>出現次數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p><strong>指出（794）</strong>、<strong>成為（731）</strong>、<strong>提供（503）</strong>、<strong>合作（481）</strong>、<strong>發展（434）</strong>這組動詞很有意思。它們不吵，但很能推進，像季柔的文章一樣，不靠大喊大叫，靠的是把事情一步一步講明白。</p>
+  </div>
+
+  <div class="article-box" id="nouns-box">
+    <h2>📦 名詞班底</h2>
+    <p>如果把名詞榜當成一個人的常駐班底，吳季柔這組人馬還滿有戲的。</p>
+    <table id="nouns" class="display">
+      <thead>
+        <tr><th>名詞</th><th>出現次數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>排在前面的，是<strong>美國、臺灣、全球、市場、機器人、川普、技術、中國、公司、未來</strong>。這組合很能說明她的腦內排列：公司很重要，但公司永遠得放回更大的國際局勢和產業背景裡一起看。</p>
+    <p>所以她的稿件常常會有一種閱讀感。你本來只是想知道發生什麼事，看完卻連前情提要都一起補到了。</p>
+  </div>
+
+  <div class="article-box" id="adjectives-box">
+    <h2>🎨 形容詞小習慣</h2>
+    <p>形容詞平常很容易被忽略，但其實最能看出一個人的語感偏好。</p>
+    <table id="adjectives" class="display">
+      <thead>
+        <tr><th>形容詞</th><th>出現次數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>最常見的是<strong>主要（198）</strong>、<strong>數位（159）</strong>、<strong>共同（150）</strong>、<strong>高度（124）</strong>。這些詞看起來都不張揚，但很像她的定調工具箱，負責先把事情擺正位置，再決定怎麼往下說。</p>
+    <p>她的句子不太靠花俏修辭撐場面，比較像先把座標訂好，再慢慢把整件事講清楚。</p>
+
+    <figure>
+      <img src="photo/lily-video-apple.jpg" alt="吳季柔公開對談畫面" style="width:100%;">
+      <figcaption>蘋果宇宙走到下一步，大咖宇宙也即將拓展到America。圖／大咖對談</figcaption>
+    </figure>
+  </div>
+
+  <div class="article-box" id="adverbs-box">
+    <h2>🚀 副詞節拍器</h2>
+    <p>副詞很像句子的節拍器，平常不一定會先注意到，但整段讀起來順不順，常常就看它們。</p>
+    <table id="adverbs" class="display">
+      <thead>
+        <tr><th>副詞</th><th>出現次數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p><strong>可以（546）</strong>、<strong>可能（443）</strong>、<strong>甚至（340）</strong>、<strong>如何（330）</strong>、<strong>尤其（301）</strong>這幾個字，幾乎像她在句子裡預留的追問開關。讀者才剛知道一件事，她下一句就想把你往後再帶一步。</p>
+    <p>所以她的稿件很少停在「事情發生了」。她通常還會再問：接下來呢？影響在哪裡？還有沒有別的看法？</p>
+  </div>
+
+  <div class="article-box" id="companies-box">
+    <h2>🏢 公司常客</h2>
+    <p>把公司榜單攤開來看，幾乎就能直接看見吳季柔後期的產業關注清單，跑的公司真的很多，也讓同事難以扛起重責大任只想裝死。</p>
+    <table id="companies" class="display">
+      <thead>
+        <tr><th>公司</th><th>出現次數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p><strong>蘋果（497）</strong>排第一，接著是<strong>輝達（375）</strong>、<strong>鴻海（347）</strong>、<strong>台積電（247）</strong>。再往下還有研華、華碩、微軟、宏碁、台智雲、和碩與緯創，幾乎每一家都是科技線熟面孔。</p>
+    <p>這份排行很像她後期題目的固定來賓名單。從全球科技巨頭，到台灣供應鏈核心角色，她寫稿時關注的熱區幾乎都在這裡。</p>
+  </div>
+
+  <div class="article-box" id="names-box">
+    <h2>👤 人名常駐班底</h2>
+    <p>除了公司，人物也是她稿件裡很重要的一條線，而且一看就知道她平常都在跟哪些名字打交道。</p>
+    <table id="names" class="display">
+      <thead>
+        <tr><th>人名</th><th>出現次數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p><strong>黃仁勳（254）</strong>遙遙領先，非常合理，根本像她稿件裡的常駐角色；後面還有<strong>劉揚偉（62）</strong>、<strong>童子賢（26）</strong>、<strong>張家豪（23）</strong>、<strong>蘇姿丰（19）</strong>等人。這些名字排開來，就是近年產業聲量最密集的那一帶。</p>
+    <p>這張表也很能說明她的寫法。她不太把企業寫成抽象名詞，通常還是會拉回到人，讓你知道是誰開口、誰拍板、誰把事情往前推。</p>
+	<p>我愛Stan哥！我愛阿丹！王道時代！</p>
+  </div>
+
+  <div class="article-box" id="topics-box">
+    <h2>🌍 她到底都在追什麼</h2>
+    <p>題目每天都在換，但有些主題只要看久了，就知道已經變成吳季柔的固定追蹤區。</p>
+    <table id="topics" class="display">
+      <thead>
+        <tr><th>主題</th><th>出現次數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>吳季柔最常寫的主題是<strong>機器人（655）</strong>，後面接著是<strong>晶片（268）</strong>、<strong>資料（266）</strong>、<strong>模型（255）</strong>、<strong>半導體（231）</strong>、<strong>醫療（227）</strong>、<strong>供應鏈（220）</strong>。機器人衝到這個數字，已經不只是關注，根本像住在她的稿庫裡。</p>
+    <p>這個榜單也很像她的選題習慣。硬體、運算、產業鏈、應用場景全都混在一起，她寫的通常不是單點技術，而是技術到底怎麼進到現實世界。</p>
+
+    <figure>
+      <img src="photo/lily-video-peng.jpg" alt="吳季柔參加彭啟明節目畫面" style="width:100%;">
+      <figcaption>吳季柔已成為各大節目來賓。圖／放空中</figcaption>
+    </figure>
+  </div>
+
+  <div class="article-box" id="bigrams-box">
+    <h2>🔗 句子裡常冒出的搭配詞</h2>
+    <p>有時候比起單字，常連在一起出現的詞組更能暴露一個人的句型習慣。</p>
+    <table id="bigrams" class="display">
+      <thead>
+        <tr><th>詞組</th><th>出現次數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p><strong>值得注意（133）</strong>、<strong>解決方案（111）</strong>、<strong>歷史新高（34）</strong>、<strong>合作伙伴（28）</strong>、<strong>經濟成長（25）</strong>排在前面。這很像季柔的寫法：值得注意。</p>
+  </div>
+
+  <div class="article-box" id="questions-box">
+    <h2>❓ 問句句型</h2>
+    <p>她連怎麼發問都有固定手感。</p>
+    <table id="questions" class="display">
+      <thead>
+        <tr><th>句型</th><th>出現次數</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>最常見的問法是<strong>「是什麼」</strong>，一共出現<strong>43</strong>次；後面還有「怎麼辦」「何影響」「做什麼」「有哪些」。這代表她很愛先把門打開，先讓讀者進來，再慢慢把問題越問越深。</p>
+
+    <figure>
+      <img src="photo/lily-retro.jpg" alt="吳季柔使用Retro畫面" style="width:100%;">
+      <figcaption>一手寫字一手攝影，吳季柔成為雙料冠軍。圖／吳季柔朋友攝</figcaption>
+    </figure>
+  </div>
+
+  <h1>這幾年，她的關注焦點怎麼變的？</h1>
+
+  <div class="article-box" id="trend-box">
+    <h2>⏳ 關鍵字怎麼一路轉向</h2>
+    <table id="trend-words" class="display">
+      <thead>
+        <tr>
+          <th>階段</th>
+          <th>1</th>
+          <th>2</th>
+          <th>3</th>
+          <th>4</th>
+          <th>5</th>
+          <th>6</th>
+          <th>7</th>
+          <th>8</th>
+          <th>9</th>
+          <th>10</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>這張表很像把吳季柔這幾年的腦內雷達直接攤開來看。</p>
+    <p>最前面的階段，關鍵詞是<strong>美國、全球、中國、經濟、公司、國家</strong>；接著慢慢出現<strong>印度、以色列、市場、臺灣、美元、社群</strong>。再往後，<strong>AI、川普、關稅、機器人、未來、歐洲</strong>輪流站上舞台；到了最近一段，幾乎整排都是<strong>AI、機器人、蘋果、技術、鴻海、輝達、產業、資料、中心</strong>。前段像國際新聞雷達，後段則直接駛進科技產業主戰場。</p>
+    <p>一句話總結，她一開始在追世界發生什麼，後來越來越像在追這些變化最後會怎麼落到產業身上。</p>
+  </div>
+
+  <div class="article-box" id="tfidf-box">
+    <h2>📊 TF-IDF特殊詞</h2>
+    <table id="tfidf-words" class="display">
+      <thead>
+        <tr>
+          <th>階段</th>
+          <th>1</th>
+          <th>2</th>
+          <th>3</th>
+          <th>4</th>
+          <th>5</th>
+          <th>6</th>
+          <th>7</th>
+          <th>8</th>
+          <th>9</th>
+          <th>10</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>前一張表看的是高頻核心詞，這張表比較像季柔每個階段的私人書籤夾。</p>
+    <p>前段是<strong>阿富汗、NFT、塔利班、BTS、烏克蘭</strong>；中段則有<strong>李顯龍、加薩、超慢跑、宮崎駿、MIUMIU</strong>；再往後變成<strong>匹克球、芬太尼、關稅、Timeleft、敘利亞</strong>；最近一段則明顯轉向<strong>算力、散熱、研華、輝達、廣宇、台智雲、電子紙</strong>。這些詞一列出來，幾乎就能把她不同時期在追什麼直接還原。</p>
+    <p>它們很像一根根小圖釘，把每個時間點她盯著看的事牢牢釘在頁面上。比起大敘事，這些細詞更有現場感，也更像她真的一路走過去留下來的痕跡。當然，中間也不乏一些勇於承擔的稿件。</p>
+	
+	<figure>
+      <img src="photo/lily-profile-follow.jpg" alt="吳季柔遠見個人頁面追蹤後" style="width:100%;">
+      <figcaption>前後呼應之有按下追蹤。圖／網路攝影師</figcaption>
+    </figure>
+    
+  </div>
+
+  <div class="article-box" id="end">
+    <h2>📖 最後再翻一頁。</h2>
+    <p>419篇稿件排開來看，是一個很大的數字；拆開來看，裡面全是一次一次的判斷、採訪、查證、重寫、趕稿，還有發稿前那種「這裡要不要再補一下」的小執念，以及每次發現錯誤後立刻修正的堅持。</p>
+    <p>所以這份回顧真正留下來的，不只是總稿量，也不是某幾篇爆文而已。更像是把吳季柔這幾年的寫作路線完整攤開，讓大家看見她怎麼從國際議題一路寫進科技產業，又怎麼把很多不好講的事寫得有條理、有畫面、也有自己的節奏。</p>
+    <p>人會離職，稿子會留下來，而且還會一直被查到，只要遠見不倒，就會持續有人看到他們的好。回頭看這些文章，很容易發現一件事：吳季柔真的寫了很多，也真的寫出了自己的樣子。</p>
+	<p>「還是會想說，會不會做了錯誤的決定。但好像就還是想出去逛一圈看看 要是真愛繞圈圈的話也可以再回來就好（？」</p>
+	<p>進可攻、退可守的吳大咖即將出外闖蕩，回頭看這幾年，還真的是寫喝很多！</p>
+    <p>祝你接下來的日子一路順暢，可以看想看的世界、寫想寫的東西，抱有前進的動力，讀一流書，做一流人。之後再回來帶領我們！</p>
+	
+	
+  <figure>
+      <img src="photo/lily-setlog.png" alt="吳季柔使用Setlog畫面" style="width:100%;">
+      <figcaption>紀念合照！圖／紅人Lily&遠見金孫Dennis& 英文小妹Meryl</figcaption>
+    </figure>
+  </div>
+  
+
+  <script>
+    function formatDisplayText(value) {
+      if (typeof value !== "string") {
+        return value;
+      }
+
+      return value
+        .replace(/\bai\b/gi, "AI")
+        .replace(/([\u4E00-\u9FFF])\s+([A-Za-z0-9])/g, "$1$2")
+        .replace(/([A-Za-z0-9])\s+([\u4E00-\u9FFF])/g, "$1$2");
+    }
+
+    function initDataTable(tableId, orderColumnIndex = 0, orderDirection = "desc", searchable = true, ordering = true) {
+      if ($.fn.DataTable.isDataTable(`#${tableId}`)) {
+        $(`#${tableId}`).DataTable().destroy();
+      }
+
+      $(`#${tableId}`).DataTable({
+        pageLength: 10,
+        searching: searchable,
+        ordering: ordering,
+        responsive: true,
+        autoWidth: false,
+        order: ordering ? [[orderColumnIndex, orderDirection]] : [],
+        columnDefs: ["top-view", "low-view", "top-length", "down-length"].includes(tableId)
+          ? [{
+              targets: 2,
+              render: $.fn.dataTable.render.number(",", ".", 0, "")
+            }]
+          : []
+      });
+    }
+
+    function loadCSVtoTable(csvPath, tableId, columns, orderColumnIndex = 0, orderDirection = "desc") {
+      fetch(csvPath)
+        .then(response => response.text())
+        .then(csvText => {
+          const results = Papa.parse(csvText, { header: true, dynamicTyping: true });
+          const rows = results.data.filter(row =>
+            row && Object.values(row).some(value => value !== null && value !== "")
+          );
+
+          const tbody = document.querySelector(`#${tableId} tbody`);
+          tbody.innerHTML = "";
+
+          rows.forEach(row => {
+            const tr = document.createElement("tr");
+
+            columns.forEach(col => {
+              const td = document.createElement("td");
+
+              if (col === "title" && row.link) {
+                const a = document.createElement("a");
+                a.href = row.link;
+                a.textContent = formatDisplayText(row.title || "");
+                td.appendChild(a);
+              } else {
+                td.textContent = formatDisplayText(row[col] ?? "");
+              }
+
+              tr.appendChild(td);
+            });
+
+            tbody.appendChild(tr);
+          });
+
+          initDataTable(tableId, orderColumnIndex, orderDirection);
+        })
+        .catch(error => {
+          console.error(`載入 ${tableId} 失敗`, error);
+        });
+    }
+
+    function loadCSVToHeatTable(csvPath, tableId, rows = 5, cols = 10) {
+      fetch(csvPath)
+        .then(response => response.text())
+        .then(csvText => {
+          const results = Papa.parse(csvText, { header: true, dynamicTyping: true });
+          const data = results.data.filter(row => row.text_segment && row.n);
+          const table = document.getElementById(tableId);
+          table.innerHTML = "";
+
+          let minCount = Infinity;
+          let maxCount = -Infinity;
+
+          for (let i = 0; i < rows * cols && i < data.length; i++) {
+            const count = data[i].n;
+            minCount = Math.min(minCount, count);
+            maxCount = Math.max(maxCount, count);
+          }
+
+          for (let i = 0; i < rows; i++) {
+            const tr = table.insertRow();
+
+            for (let j = 0; j < cols; j++) {
+              const td = tr.insertCell();
+              const index = i * cols + j;
+
+              if (index < data.length) {
+                const word = formatDisplayText(data[index].text_segment);
+                const count = data[index].n;
+                const intensity = maxCount === minCount ? 1 : (count - minCount) / (maxCount - minCount);
+                td.textContent = word;
+                td.style.backgroundColor = `rgba(255, 99, 132, ${Math.max(0.15, intensity)})`;
+                td.title = `${word}: ${count}`;
+                td.classList.add("tooltip-cell");
+              }
+            }
+          }
+        })
+        .catch(error => {
+          console.error("載入熱度詞表失敗", error);
+        });
+    }
+
+    function loadDateAggChart(csvPath) {
+      fetch(csvPath)
+        .then(response => response.text())
+        .then(csvText => {
+          const results = Papa.parse(csvText, { header: true, dynamicTyping: true });
+          const rows = results.data
+            .filter(row => row.year && row.month && row.n !== null && row.text_l !== null)
+            .sort((a, b) => (a.year - b.year) || (a.month - b.month));
+
+          const monthLabels = rows.map(row => `${row.year}/${row.month}`);
+          const articleCounts = rows.map(row => row.n);
+          const textLengths = rows.map(row => row.text_l);
+
+          new Chart(document.getElementById("monthlyChart"), {
+            type: "line",
+            data: {
+              labels: monthLabels,
+              datasets: [
+                {
+                  label: "篇數",
+                  data: articleCounts,
+                  borderColor: "#3b82f6",
+                  backgroundColor: "#3b82f6",
+                  yAxisID: "y1",
+                  tension: 0.35,
+                  fill: false
+                },
+                {
+                  label: "總字數",
+                  data: textLengths,
+                  borderColor: "#f97316",
+                  backgroundColor: "#f97316",
+                  yAxisID: "y2",
+                  tension: 0.35,
+                  fill: false
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              interaction: {
+                mode: "index",
+                intersect: false
+              },
+              plugins: {
+                legend: {
+                  position: "top"
+                }
+              },
+              scales: {
+                y1: {
+                  type: "linear",
+                  position: "left",
+                  title: { display: true, text: "篇數" },
+                  beginAtZero: true
+                },
+                y2: {
+                  type: "linear",
+                  position: "right",
+                  title: { display: true, text: "總字數" },
+                  beginAtZero: true,
+                  grid: { drawOnChartArea: false }
+                }
+              }
+            }
+          });
+        })
+        .catch(error => {
+          console.error("載入月度統計圖失敗", error);
+        });
+    }
+
+    function loadWideCSVtoTable(csvPath, tableId) {
+      fetch(csvPath)
+        .then(response => response.text())
+        .then(csvText => {
+          const results = Papa.parse(csvText, { header: true, dynamicTyping: true });
+          const rows = results.data.filter(row => row.date_group !== null && row.date_group !== "");
+          const tbody = document.querySelector(`#${tableId} tbody`);
+          tbody.innerHTML = "";
+
+          rows.forEach(row => {
+            const tr = document.createElement("tr");
+
+            const labelCell = document.createElement("td");
+            labelCell.textContent = `階段 ${Number(row.date_group) + 1}`;
+            tr.appendChild(labelCell);
+
+            for (let i = 1; i <= 10; i++) {
+              const td = document.createElement("td");
+              td.textContent = formatDisplayText(row[i] ?? "");
+              tr.appendChild(td);
+            }
+
+            tbody.appendChild(tr);
+          });
+
+          initDataTable(tableId, 0, "asc", false, false);
+        })
+        .catch(error => {
+          console.error(`載入 ${tableId} 失敗`, error);
+        });
+    }
+
+    loadDateAggChart("data/df_date_agg.csv");
+    loadCSVToHeatTable("data/df_top_word.csv", "top-words-table");
+
+    loadCSVtoTable("data/df_top_view.csv", "top-view", ["date", "title", "view"], 2, "desc");
+    loadCSVtoTable("data/df_down_view.csv", "low-view", ["date", "title", "view"], 2, "asc");
+    loadCSVtoTable("data/df_top_length.csv", "top-length", ["date", "title", "text_l"], 2, "desc");
+    loadCSVtoTable("data/df_down_length.csv", "down-length", ["date", "title", "text_l"], 2, "asc");
+    loadCSVtoTable("data/df_top_verb.csv", "verbs", ["text_segment", "n"], 1, "desc");
+    loadCSVtoTable("data/df_top_noun.csv", "nouns", ["text_segment", "n"], 1, "desc");
+    loadCSVtoTable("data/df_top_adj.csv", "adjectives", ["text_segment", "n"], 1, "desc");
+    loadCSVtoTable("data/df_top_adv.csv", "adverbs", ["text_segment", "n"], 1, "desc");
+    loadCSVtoTable("data/df_top_company.csv", "companies", ["text_segment", "n"], 1, "desc");
+    loadCSVtoTable("data/df_top_name.csv", "names", ["text_segment", "n"], 1, "desc");
+    loadCSVtoTable("data/df_top_area.csv", "topics", ["text_segment", "n"], 1, "desc");
+    loadCSVtoTable("data/df_bigram2.csv", "bigrams", ["text", "n"], 1, "desc");
+    loadCSVtoTable("data/df_question_res.csv", "questions", ["value", "n"], 1, "desc");
+    loadWideCSVtoTable("data/df_top_year_ten.csv", "trend-words");
+    loadWideCSVtoTable("data/df_year_tfidf_top_wide.csv", "tfidf-words");
+  </script>
+</body>
+</html>
